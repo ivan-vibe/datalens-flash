@@ -51,6 +51,9 @@ services:
       POSTGRES_DSN_LIST: postgres://pg-user:postgres@postgres:5432/pg-us-db
       META_MANAGER_PG_DSN: postgres://pg-user:postgres@postgres:5432/pg-meta-manager-db
       DL_CONNECTION_HOST_MAP: postgres=postgres:5432
+      # In-process US keeps `/private/*` loopback-only by default. The UI container
+      # reaches the monolith over the compose bridge, so allow just that private range.
+      DL_PRIVATE_API_ALLOWED_CIDRS: "172.16.0.0/12"
       AUTH_ENABLED: "true"
       AUTH__TYPE: NATIVE
       AUTH__JWT_ALGORITHM: PS256
