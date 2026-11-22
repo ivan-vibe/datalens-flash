@@ -41,7 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: source (single-binary monolith)
-        run: git clone --depth 1 https://github.com/ivan-vibe/datalens-rust-monolith-embedded-auth.git src-monolith
+        id: monolith
+        run: |
+          git clone --depth 1 https://github.com/ivan-vibe/datalens-rust-monolith-embedded-auth.git src-monolith
+          echo "revision=$(git -C src-monolith rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: ivan-vibe/datalens-ui-crab
@@ -49,11 +52,13 @@ jobs:
           path: ui-crab
         continue-on-error: true
       - name: UI fork dist
+        id: dist
         run: |
           mkdir -p dist
           curl -fsSL -o dist.tar.gz \
             https://github.com/ivan-vibe/datalens-ui-crab/releases/download/v0.3831.0-themes.1/datalens-ui-crab-dist.tar.gz
           tar -xzf dist.tar.gz -C dist 2>/dev/null
+          echo "dist_sha256=$(sha256sum dist.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           ls dist | head
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -66,7 +71,12 @@ jobs:
           TAG="${{ github.event.inputs.version || github.ref_name }}"
           docker buildx build --platform linux/${{ matrix.arch }} --push \
             -f src-monolith/deploy/Dockerfile.monolith \
+            --build-arg VERSION_TAG="$TAG" \
+            --build-arg GIT_COMMIT="${{ steps.monolith.outputs.revision }}" \
             --label "org.opencontainers.image.source=$SOURCE_LABEL" \
+            --label "org.opencontainers.image.version=$TAG" \
+            --label "org.opencontainers.image.revision=${{ steps.monolith.outputs.revision }}" \
+            --label "org.opencontainers.image.title=datalens-flash-monolith" \
             -t "$REGISTRY/$OWNER/datalens-flash-monolith:$TAG-${{ matrix.arch }}" src-monolith
       - name: build ui
         run: |
@@ -74,6 +84,12 @@ jobs:
           docker buildx build --platform linux/${{ matrix.arch }} --push \
             -f Dockerfile.ui \
             --label "org.opencontainers.image.source=$SOURCE_LABEL" \
+            --label "org.opencontainers.image.version=$TAG" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.title=datalens-flash-ui" \
+            --label "org.opencontainers.image.description=datalens-ui-crab dist on the official DataLens UI 0.3831.0" \
+            --label "org.opencontainers.image.base.name=ghcr.io/datalens-tech/datalens-ui:0.3831.0" \
+            --label "ru.datalens.dist.sha256=${{ steps.dist.outputs.dist_sha256 }}" \
             -t "$REGISTRY/$OWNER/datalens-flash-ui:$TAG-${{ matrix.arch }}" .
 
   merge:
