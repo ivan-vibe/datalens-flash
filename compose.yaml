@@ -44,7 +44,7 @@ services:
     networks: [flash]
 
   monolith:
-    image: ghcr.io/ivan-vibe/datalens-flash-monolith:${FLASH_VERSION:-v0.1.0}
+    image: ghcr.io/ivan-vibe/datalens-flash-monolith:${FLASH_VERSION:-v0.1.4}
     environment:
       MONOLITH: "1"
       PUBLIC_PORT: "8099"
@@ -151,7 +151,7 @@ services:
     networks: [flash]
 
   ui:
-    image: ghcr.io/ivan-vibe/datalens-flash-ui:${FLASH_VERSION:-v0.1.0}
+    image: ghcr.io/ivan-vibe/datalens-flash-ui:${FLASH_VERSION:-v0.1.4}
     environment:
       APP_MODE: full
       APP_ENV: production
