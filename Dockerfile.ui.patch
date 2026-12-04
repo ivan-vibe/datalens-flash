@@ -5,6 +5,9 @@ USER root
 RUN rm -rf /opt/app/dist
 COPY --chown=app:app dist /opt/app/dist
 COPY ui-nginx.conf /etc/nginx/nginx.conf
+# The client asks for /os-favicon.ico; without the file nginx falls back to index.html
+# and the browser keeps retrying a broken icon on every navigation.
+COPY --chown=app:app os-favicon.ico /opt/app/dist/public/os-favicon.ico
 # Export posts the whole rendered table; the stock 50mb/21mb JSON limits reject large charts.
 RUN sed -i "s/limit: '50mb'/limit: '200mb'/g; s/limit: '21mb'/limit: '200mb'/g" /opt/app/dist/server/configs/common.js /opt/app/dist/server/configs/opensource/common.js
 USER app
