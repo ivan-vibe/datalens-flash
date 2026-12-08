@@ -47,6 +47,13 @@ services:
     image: ghcr.io/ivan-vibe/datalens-flash-monolith:${FLASH_VERSION:-v0.1.4}
     environment:
       MONOLITH: "1"
+      # Query-result cache. Default TTL is used only when a connection has no `cache_ttl_sec`;
+      # 0 disables the fallback (a per-connection TTL still works).
+      DL_QUERY_CACHE_DEFAULT_TTL_SECS: "${DL_QUERY_CACHE_DEFAULT_TTL_SECS:-60}"
+      DL_QUERY_CACHE_CAPACITY: "${DL_QUERY_CACHE_CAPACITY:-256}"
+      # Parsed US metadata cache (memory: roughly 32-104 KB per entry).
+      US_ENTRY_CACHE_TTL_SECS: "${US_ENTRY_CACHE_TTL_SECS:-60}"
+      US_ENTRY_CACHE_MAX: "${US_ENTRY_CACHE_MAX:-1024}"
       PUBLIC_PORT: "8099"
       POSTGRES_DSN_LIST: postgres://pg-user:postgres@postgres:5432/pg-us-db
       META_MANAGER_PG_DSN: postgres://pg-user:postgres@postgres:5432/pg-meta-manager-db
